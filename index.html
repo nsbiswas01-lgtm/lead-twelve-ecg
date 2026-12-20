@@ -27,7 +27,7 @@ h1{font-size:16px;font-weight:600;color:var(--soft)}
 .now{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:2px 0 10px}
 #pname{font-size:clamp(25px,5.2vw,46px);line-height:1.04;font-weight:850;font-stretch:112%;text-wrap:balance}
 .hr{flex:none;text-align:right;font-weight:850;font-size:clamp(28px,6vw,50px);line-height:1;color:var(--up);white-space:nowrap}.hr small{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-top:3px}
-.scr{position:relative;margin-inline:calc(50% - 50vw);overflow:hidden;background:var(--paper);border-block:2px solid var(--ink);touch-action:pan-y}
+.scr{position:relative;margin-inline:calc(-1*max(16px,calc((100vw - 1200px)/2)));overflow:hidden;background:var(--paper);border-block:2px solid var(--ink);touch-action:pan-y}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%}.cal{position:absolute;border:2px solid var(--pen);background:color-mix(in srgb,var(--pen) 16%,transparent);pointer-events:none}.cal span{position:absolute;left:0;top:100%;background:var(--pen);color:var(--penink);padding:3px 7px;font-size:14px;font-weight:650;white-space:nowrap}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ctl select{min-height:44px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);padding:0 8px;font-size:16px;font-weight:650}
 #tip{font-size:14px;color:var(--soft);margin-top:8px}
@@ -75,7 +75,7 @@ h1{font-size:16px;font-weight:600;color:var(--soft)}
 <path class="a" data-a="lad" d="M262 118C232 122 214 136 221 170C236 230 248 290 253 350L264 388"/>
 <path class="a" data-a="d1" d="M226 188C262 196 292 222 314 270"/>
 <path class="a" data-a="lcx" d="M262 118C300 116 340 134 358 168C380 214 372 280 340 336"/>
-<text x="106" y="236" data-t="rv">Right</text><text x="106" y="254" data-t="rv">ventricle</text><text x="207" y="322" data-t="septal" style="font-size:13px">Septal</text><text x="184" y="366" data-t="inferior">Inferior</text><text x="241" y="276" data-t="anterior" style="font-size:14px">Anterior</text><text x="304" y="206" data-t="lateral">Lateral</text><text x="356" y="412" data-t="posterior0">Posterior</text><text x="356" y="430" style="font-weight:500">(behind)</text>
+<text x="106" y="236" data-t="rv">Right</text><text x="106" y="254" data-t="rv">ventricle</text><text x="207" y="322" data-t="septal" style="font-size:13px">Septal</text><text x="184" y="366" data-t="inferior">Inferior</text><text x="241" y="276" data-t="anterior" style="font-size:14px">Anterior</text><text x="296" y="200" data-t="lateral" style="font-size:13px">Lateral</text><text x="356" y="412" data-t="posterior0">Posterior</text><text x="356" y="430" style="font-weight:500">(behind)</text>
 <text x="20" y="300" data-n="rca">Right</text><text x="20" y="318" data-n="rca">coronary</text><text x="306" y="84" data-n="lcx">Circumflex</text><text x="112" y="424" data-n="lad">Left anterior</text><text x="112" y="440" data-n="lad">descending</text>
 </svg>
 <div><div id="wn"></div><canvas id="beats" role="img" aria-label="Short trace in each of the 12 leads"></canvas><div class="facts" id="wf"></div><button class="b go" id="wrun" style="margin-top:16px">Run it on the live screen</button></div></div></section>
