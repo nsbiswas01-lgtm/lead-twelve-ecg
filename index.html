@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Lead Twelve ECG</title>
-<meta name="claude:search" content="Interactive ECG learning website with a live running trace. Pick from over fifty heart rhythms and 12-lead patterns, see what to look for, tap a heart wall to see which leads change, compare look-alike rhythms side by side, turn the axis, follow lessons from basic to advanced and take a quiz. Styled like red ECG paper. An ECG or EKG simulator and course.">
+<meta name="claude:search" content="Interactive ECG learning website with a live running trace. Pick from over fifty heart rhythms and 12-lead patterns, see what to look for, tap a heart wall to see which leads change, turn a 3D heart with all 12 leads around it, compare look-alike rhythms side by side, turn the axis, follow lessons from basic to advanced and take a quiz. Styled like red ECG paper. An ECG or EKG simulator and course.">
 <meta name="description" content="Learn ECG from basic to advanced on a live 12-lead screen. Atrial fibrillation, ST elevation, heart blocks, ventricular tachycardia, heart wall map and quiz. Free.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
@@ -35,7 +35,7 @@ h1{font-size:16px;font-weight:600;color:var(--soft)}
 #pats{margin-top:12px;flex-wrap:nowrap}@media(min-width:800px){#pats{flex-wrap:wrap}}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 </style>
-<header><b>Lead Twelve</b><nav class="scroll" aria-label="Sections"><a href="#walls">Heart walls</a><a href="#learn">Lessons</a><a href="#pairs">Look-alikes</a><a href="#axis">Axis</a><a href="#quiz">Quiz</a><a href="#tools">Tools</a></nav></header>
+<header><b>Lead Twelve</b><nav class="scroll" aria-label="Sections"><a href="#v3d">3D leads</a><a href="#walls">Heart walls</a><a href="#learn">Lessons</a><a href="#pairs">Look-alikes</a><a href="#axis">Axis</a><a href="#quiz">Quiz</a><a href="#tools">Tools</a></nav></header>
 <main>
 <section id="screen" aria-label="Live ECG">
 <h1>Learn the ECG while it runs</h1>
@@ -79,6 +79,22 @@ h1{font-size:16px;font-weight:600;color:var(--soft)}
 <text x="20" y="300" data-n="rca">Right</text><text x="20" y="318" data-n="rca">coronary</text><text x="306" y="84" data-n="lcx">Circumflex</text><text x="112" y="424" data-n="lad">Left anterior</text><text x="112" y="440" data-n="lad">descending</text>
 </svg>
 <div><div id="wn"></div><canvas id="beats" role="img" aria-label="Short trace in each of the 12 leads"></canvas><div class="facts" id="wf"></div><button class="b go" id="wrun" style="margin-top:16px">Run it on the live screen</button></div></div></section>
+
+<style>
+#v3d{background:#1c0a1e;color:#fff4f2}#v3d .lead{color:inherit;opacity:.85}
+.g3{display:grid;gap:22px 40px;margin-top:20px}@media(min-width:900px){.g3{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}}
+#stage{position:relative;height:clamp(340px,92vw,580px);touch-action:none;cursor:grab;user-select:none;overflow:hidden}#stage canvas{display:block;width:100%;height:100%}
+.lb{position:absolute;left:0;top:0;min-height:34px;min-width:42px;padding:5px 9px;border-radius:5px;border:2px solid #ffffff55;font:800 15px Archivo,Arial;color:#fff;background:#2c1a2e;cursor:pointer;white-space:nowrap}
+.lb.on{outline:3px solid #a5b4ff;outline-offset:2px}#l3leads{margin-top:12px}#l3n{font-size:clamp(24px,3.6vw,34px);font-weight:850;line-height:1.1}
+#l3f div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid #ffffff30}#l3f b{opacity:.75;font-weight:600}
+#v3d .b{background:transparent;border-color:#fff4f2;color:#fff4f2}#v3d .b[aria-pressed=true]{background:#a5b4ff;border-color:#a5b4ff;color:#140a2e}#v3d .scr2{margin-top:14px}.key3{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:10px}.key3 i{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;border-radius:3px}
+#v3d select{min-height:44px;border:2px solid #fff4f2;border-radius:4px;background:#1c0a1e;color:#fff4f2;padding:0 8px;font-size:16px;font-weight:650}
+</style>
+<section class="band" id="v3d"><h2>See the leads in 3D</h2><p class="lead">Drag to turn the heart. Six limb leads look from the front, in a circle. Six chest leads look from around the chest, in a ring. The yellow arrow is the heart's electric wave during one beat. The pale patch is the wall the chosen lead looks at.</p>
+<div class="g3"><div><div id="stage" aria-label="3D heart with the 12 leads around it"></div>
+<div class="key3"><span><i style="background:#d4122b"></i>Arrow points towards the lead: trace goes up</span><span><i style="background:#1a3cf0"></i>Arrow points away: trace goes down</span></div>
+<div class="ctl"><button class="b" data-vw="front">Front view</button><button class="b" data-vw="top">From above</button><button class="b" data-vw="left">From the left</button><select id="p3" aria-label="Heart pattern"><option value="normal">Normal heart</option><option value="lafb">Left anterior fascicular block</option><option value="rvh">Right ventricular hypertrophy</option><option value="rbbb">Right bundle branch block</option><option value="lbbb">Left bundle branch block</option><option value="inf">Inferior heart attack</option><option value="ant">Anterior heart attack</option></select><button class="b" id="s3" aria-pressed="true">Slow motion</button></div></div>
+<div><div class="scroll" id="l3leads" style="flex-wrap:wrap"></div><div id="l3n" style="margin-top:16px"></div><div id="l3f"></div><div class="scr2" id="l3-scr"></div><p class="sm" id="l3x" style="color:inherit;opacity:.8"></p></div></div></section>
 
 <style>
 #learn .lv{display:flex;gap:8px;margin:22px 0 4px}#prog{font-weight:650;color:var(--soft);margin:12px 0}
@@ -125,7 +141,7 @@ footer{background:var(--red);color:#fff;padding:36px max(16px,calc((100vw - 1200
 <div><h3>Corrected QT</h3><label for="hrin">Heart rate, beats a minute<input id="hrin" type="number" inputmode="numeric" min="20" max="250" value="75"></label><label for="qtin">Measured QT, milliseconds<input id="qtin" type="number" inputmode="numeric" min="150" max="900" value="380"></label><div class="out" id="qtout"></div><p class="sm">Prolonged: 450 ms or more in men, 460 ms or more in women. Above 500 ms the risk of torsades de pointes is high. Bazett reads too high when the heart is fast, so compare Fridericia. In a wide QRS these limits do not apply directly.</p></div></div></section>
 </main>
 <footer><h3>Where the facts come from</h3><ul id="src"></ul><p>All traces here are computer drawn for teaching. Real ECGs vary more, so practise on real ones too. This site is for learning. It does not diagnose a patient and it does not replace your local protocol or senior advice.</p></footer>
-<script>{
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>{
 /* ---------- engine ----------
  Each wave is a bump with a height in 8 leads: I, II, V1..V6.
  The other 4 limb leads are worked out from I and II, as a real machine does. */
@@ -337,6 +353,7 @@ const PR=[
 {a:'wpw',b:'lbbb',l:'Pre-excitation or bundle branch block',q:'Is the PR short, with a slow slur at the start of the QRS?',r:[['PR','Under 120 ms','Normal'],['QRS start','Slurred delta wave','Sharp start, late slur'],['Danger','Very fast atrial fibrillation','Hides heart attacks']],t:'If atrial fibrillation starts in pre-excitation, drugs that block the atrioventricular node can be dangerous.'},
 {a:'lrev',b:'normal',l:'Swapped arm leads or normal',q:'Is lead I completely upside down: P, QRS and T?',r:[['Lead I','All negative','All positive'],['aVR','Upright','Upside down'],['Chest leads','Normal','Normal']],t:'Dextrocardia also flips lead I, but its R waves shrink from V1 to V6. Swapped wires leave the chest leads normal.'}
 ];
+const L3=[['I',0,'f','Left arm, from the left side','High lateral wall'],['II',60,'f','Left leg, from below and to the left','Inferior wall'],['III',120,'f','Left leg, from below and to the right','Inferior wall'],['aVR',-150,'f','Right shoulder','Into the heart from the upper right, so a normal beat is mostly negative here'],['aVL',-30,'f','Left shoulder','High lateral wall'],['aVF',90,'f','Straight below','Inferior wall'],['V1',120,'c','Right edge of the breastbone, 4th rib space','Septum and right ventricle'],['V2',90,'c','Left edge of the breastbone, 4th rib space','Septum'],['V3',75,'c','Halfway between V2 and V4','Anterior wall'],['V4',60,'c','5th rib space, line down from mid collarbone','Anterior wall, near the apex'],['V5',30,'c','Front armpit line, level with V4','Low lateral wall'],['V6',0,'c','Middle armpit line, level with V4','Low lateral wall']];
 const SRC=[['Fourth Universal Definition of Myocardial Infarction, 2018','https://pubmed.ncbi.nlm.nih.gov/30165617/'],['2025 ACC/AHA acute coronary syndromes guideline','https://pubmed.ncbi.nlm.nih.gov/40014670/'],['2023 ACC/AHA atrial fibrillation guideline, definitions','https://pmc.ncbi.nlm.nih.gov/articles/PMC11095842/table/T4'],['2018 ACC/AHA/HRS bradycardia and conduction delay guideline','https://pubmed.ncbi.nlm.nih.gov/30412709/'],['AHA/ACCF/HRS ECG standards, part III: conduction disturbances','https://pubmed.ncbi.nlm.nih.gov/19281930/'],['Wide QRS tachycardia review with 2019 European criteria','https://pmc.ncbi.nlm.nih.gov/articles/PMC7675136'],['Occlusion heart attack and ST depression in V1 to V4, 808 patients','https://pmc.ncbi.nlm.nih.gov/articles/PMC9075358'],['ST elevation equivalents and Sgarbossa rules','https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881/table/T3'],['Potassium and the ECG, BMJ ABC series','https://pmc.ncbi.nlm.nih.gov/articles/PMC1123277'],['LITFL ECG library','https://litfl.com/inferior-stemi-ecg-library'],['Mixed practice in ECG learning','https://pmc.ncbi.nlm.nih.gov/articles/PMC5542896']];
 /* ---------- page ---------- */
 const $=i=>document.getElementById(i),KEY='lead12';let S={done:[],q:{},ql:1,best:0};try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch(e){}
@@ -380,6 +397,45 @@ function showPair(i){pi=i;pt=null;const x=PR[i],A=BY[x.a],B=BY[x.b];$('pq').text
 $('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-pr],[data-pk]');if(!b)return;if(b.dataset.pr)return showPair(+b.dataset.pr);if(!pt)return;const x=PR[pi],k=+b.dataset.pk,r=k==pt.ask,nm=pt.o.map(i=>BY[i].n);$('pn1').textContent='Trace 1: '+nm[0];$('pn2').textContent='Trace 2: '+nm[1];sa.lab=sb.lab=true;sa.reset();sb.reset();$('pans').innerHTML='';$('pfb').innerHTML=`<b>${r?'Right':'Not this time'}. Trace ${pt.ask+1} is ${nm[pt.ask]}.</b><p>The question that splits them: ${x.q}</p>`;pt=null});
 $('ptest').onclick=()=>{const x=PR[pi],o=Math.random()<.5?[x.a,x.b]:[x.b,x.a],ask=Math.random()<.5?0:1;pt={o,ask};$('pn1').textContent='Trace 1';$('pn2').textContent='Trace 2';for(const s of[sa,sb]){s.lab=false;s.on=true}sa.set(BY[o[0]]);sb.set(BY[o[1]]);$('pfb').innerHTML='';$('pans').innerHTML=`<p>Which trace is ${BY[o[ask]].n}?</p><div class="run"><button class="b" data-pk="0">Trace 1</button><button class="b" data-pk="1">Trace 2</button></div>`;$('pq').scrollIntoView({behavior:still?'auto':'smooth'})};
 $('pnext').onclick=()=>showPair((pi+1)%PR.length);
+/* 3D leads */
+const sc3=new Screen($('l3-scr'));let L3i=1,v3set=()=>{};sc3.tints=false;sc3.speed=.25;
+function pick3(i){L3i=i;const l=L3[i];$('l3leads').innerHTML=L3.map((x,j)=>`<button class="b" data-l3="${j}" aria-pressed="${j==i}">${x[0]}</button>`).join('');$('l3n').textContent='Lead '+l[0];$('l3f').innerHTML=[['Plane',l[2]=='f'?'Front view (limb lead)':'Ring around the chest (chest lead)'],['Looks from',l[3]],['Looks at',l[4]]].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');sc3.lead=i;sc3.on=!still;sc3.set(BY[$('p3').value],1);$('l3x').textContent='The trace above is lead '+l[0]+'. Watch its label on the model: it glows red as the trace goes up and blue as it goes down.';v3set()}
+$('v3d').addEventListener('click',e=>{const b=e.target.closest('[data-l3]');if(b)pick3(+b.dataset.l3)});$('p3').onchange=()=>pick3(L3i);
+$('s3').onclick=e=>{const s=sc3.speed==1;sc3.speed=s?.25:1;e.target.setAttribute('aria-pressed',s)};
+function init3d(){const T=THREE,st=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));st.append(R.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,60);cam.position.set(0,-.15,9.4);sc.add(new T.AmbientLight(0xffffff,.55));const dl=new T.DirectionalLight(0xffffff,.95);dl.position.set(-3,4,6);sc.add(dl);const d2=new T.DirectionalLight(0xffc0c8,.35);d2.position.set(4,-2,-4);sc.add(d2);
+const rig=new T.Group();sc.add(rig);const V=(x,y,z)=>new T.Vector3(x,y,z),rd=a=>a*Math.PI/180;
+const YC=-.45,dirs=L3.map(l=>l[2]=='f'?V(Math.cos(rd(l[1])),-Math.sin(rd(l[1])),0):V(Math.cos(rd(l[1])),0,Math.sin(rd(l[1])))),RF=2.55,RC=2.15;
+const ringM=new T.MeshStandardMaterial({color:0xf6d6d6,roughness:.6}),spM=new T.MeshBasicMaterial({color:0xf6d6d6,transparent:true,opacity:.35});
+const r1=new T.Mesh(new T.TorusGeometry(RF,.04,10,140),ringM);rig.add(r1);const r2=new T.Mesh(new T.TorusGeometry(RC,.05,10,140),ringM);r2.rotation.x=Math.PI/2;r2.position.y=YC;rig.add(r2);
+const tip=(i,k=0)=>dirs[i].clone().multiplyScalar((i<6?RF:RC)+k).add(V(0,i<6?0:YC,0)),rod=(a,b,rad,m)=>{const d=b.clone().sub(a),c=new T.Mesh(new T.CylinderGeometry(rad,rad,d.length(),8),m);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return c};
+dirs.forEach((d,i)=>rig.add(rod(tip(i).multiplyScalar(.4),tip(i),.018,spM)));
+const heart=new T.Group();rig.add(heart);const apex=V(.55,-.72,.42).normalize();
+const vent=[];const part=(g,sx,sy,sz,pos,col,isV)=>{g.scale(sx,sy,sz);const m=new T.Mesh(g,new T.MeshStandardMaterial({color:isV?0xffffff:col,vertexColors:!!isV,roughness:.5,metalness:.05}));m.quaternion.setFromUnitVectors(V(0,-1,0),apex);m.position.copy(pos);heart.add(m);if(isV){m.updateMatrix();vent.push(m)}return m};
+part(new T.SphereGeometry(1,56,40),.78,1.3,.8,V(.18,-.28,-.02),0,1);part(new T.SphereGeometry(1,48,32),.55,1.0,.5,V(-.42,-.12,.42),0,1);
+const ball=(r,p,c)=>{const m=new T.Mesh(new T.SphereGeometry(r,32,24),new T.MeshStandardMaterial({color:c,roughness:.55}));m.position.copy(p);heart.add(m)};ball(.5,V(.3,.62,-.5),0xa8192c);ball(.55,V(-.62,.45,-.12),0xa8192c);
+const tube=(pts,r,c)=>heart.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,r,16),new T.MeshStandardMaterial({color:c,roughness:.5})));
+tube([V(.02,.45,0),V(-.05,1.3,.05),V(.3,1.75,-.15),V(.78,1.5,-.45),V(.85,1.0,-.6)],.22,0xc0142d);tube([V(-.25,.45,.45),V(-.12,1.12,.48),V(.32,1.38,.22)],.18,0x8f1426);
+const base=new T.Color(0x9e1f33),hot=new T.Color(0xffc2cc),tmp=new T.Color();
+function paint(){const ld=dirs[L3i];for(const m of vent){const g=m.geometry,n=g.attributes.normal,nm=new T.Matrix3().getNormalMatrix(m.matrix),c=new Float32Array(n.count*3),v=new T.Vector3();for(let k=0;k<n.count;k++){v.fromBufferAttribute(n,k).applyMatrix3(nm).normalize();const d=v.dot(ld),w=Math.max(0,Math.min(1,(d-.12)/.5));tmp.copy(base).lerp(hot,w*w*(3-2*w));c[k*3]=tmp.r;c[k*3+1]=tmp.g;c[k*3+2]=tmp.b}g.setAttribute('color',new T.BufferAttribute(c,3))}}
+const beamM=new T.MeshBasicMaterial({color:0xa5b4ff,transparent:true,opacity:.55});let beam=null;
+const arM=new T.MeshBasicMaterial({color:0xffe14d,depthTest:false,transparent:true}),arrow=new T.Group(),sh=new T.Mesh(new T.CylinderGeometry(.06,.06,1,12),arM),hd=new T.Mesh(new T.ConeGeometry(.17,.38,16),arM);arrow.add(sh,hd);sh.renderOrder=hd.renderOrder=10;rig.add(arrow);
+const N=220,tp=new Float32Array(N*3),tg=new T.BufferGeometry();tg.setAttribute('position',new T.BufferAttribute(tp,3));const trail=new T.Line(tg,new T.LineBasicMaterial({color:0xffe14d,transparent:true,opacity:.7,depthTest:false}));trail.renderOrder=9;rig.add(trail);
+const labs=L3.map((l,i)=>{const b=document.createElement('button');b.className='lb';b.textContent=l[0];b.dataset.l3=i;b.setAttribute('aria-label','Lead '+l[0]);st.append(b);return b});
+v3set=()=>{paint();if(beam)rig.remove(beam);const d=dirs[L3i];beam=rod(V(0,0,0),tip(L3i),.04,beamM);rig.add(beam);labs.forEach((b,i)=>b.classList.toggle('on',i==L3i))};
+let ry=-.5,rx=.38,drag=null;const views={front:[0,0],top:[0,1.5],left:[-1.5707,0]};
+st.onpointerdown=e=>{if(e.target.closest('.lb'))return;drag=[e.clientX,e.clientY,ry,rx];st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;ry=drag[2]+(e.clientX-drag[0])*.011;rx=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*.011))};st.onpointerup=st.onpointercancel=()=>drag=null;
+$('v3d').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)[ry,rx]=views[b.dataset.vw]});
+const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);let vis=true;io.observe(st);const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:34;cam.updateProjectionMatrix()});ro.observe(st);
+const buf=new Float64Array(8),hist=[],P=new T.Vector3(),C=V(0,0,0);let last=-1;
+const frame=()=>{requestAnimationFrame(frame);if(!vis)return;rig.rotation.set(rx,ry,0);rig.updateMatrixWorld();let r=null;if(sc3.sim&&sc3.t>0){if(sc3.t!=last){last=sc3.t;r=sc3.sim.at(sc3.t,buf)}}
+if(r){const x=r[0],y=-(2*r[1]-r[0])/Math.sqrt(3);let a=0,b=0,c=0,u=0,w=0;for(let k=0;k<6;k++){const p=rd(L3[6+k][1]),cs=Math.cos(p),sn=Math.sin(p);a+=cs*cs;b+=cs*sn;c+=sn*sn;u+=r[6+k]*cs;w+=r[6+k]*sn}const det=a*c-b*b,z=det?(a*w-b*u)/det:0;const v=V(x,y,z),L=Math.min(2.1,v.length()*1.35);
+if(L>.05){const d=v.clone().normalize();arrow.visible=true;arrow.quaternion.setFromUnitVectors(V(0,1,0),d);sh.scale.y=Math.max(.01,L-.36);sh.position.y=(L-.36)/2;hd.position.y=L-.19}else arrow.visible=false;
+hist.push(v.normalize().multiplyScalar(L));if(hist.length>N)hist.shift();for(let k=0;k<N;k++){const h=hist[Math.max(0,hist.length-N+k)]||C;tp[k*3]=h.x;tp[k*3+1]=h.y;tp[k*3+2]=h.z}tg.attributes.position.needsUpdate=true;
+labs.forEach((b,i)=>{const val=r[i],s=Math.min(1,Math.abs(val)/.9);b.style.background=Math.abs(val)<.06?'#2c1a2e':val>0?`rgba(212,18,43,${.35+.65*s})`:`rgba(26,60,240,${.35+.65*s})`})}
+const W=st.clientWidth,H=st.clientHeight;labs.forEach((b,i)=>{P.copy(tip(i,.32)).applyMatrix4(rig.matrixWorld);const zc=P.z;P.project(cam);b.style.transform=`translate(${(P.x*.5+.5)*W}px,${(-P.y*.5+.5)*H}px) translate(-50%,-50%)`;b.style.opacity=zc<-.6?.5:1;b.style.zIndex=zc<-.6?1:2});R.render(sc,cam)};
+v3set();frame()}
+pick3(1);try{if(window.THREE)init3d();else throw 0}catch(x){$('stage').innerHTML='<p style="padding:20px">The 3D view needs WebGL, which this browser does not offer. The lead list and trace on the right still work.</p>'}
 /* axis */
 const AX=[['I',0],['II',60],['III',120],['aVR',-150],['aVL',-30],['aVF',90]],rad=d=>d*Math.PI/180;
 function axis(a){const pt=(d,r)=>[Math.cos(rad(d))*r,Math.sin(rad(d))*r].map(v=>v.toFixed(1)),[x,y]=pt(a,118),[x1,y1]=pt(a+7,100),[x2,y2]=pt(a-7,100),[p,q]=pt(-30,150),[r,s]=pt(90,150);
@@ -404,5 +460,5 @@ $('hrin').oninput=$('qtin').oninput=()=>{S.f=[$('hrin').value,$('qtin').value,$(
 $('src').innerHTML=SRC.map(([n,u])=>`<li><a href="${u}">${n}</a></li>`).join('');
 const fromHash=f=>{const h=location.hash.slice(1);if(BY[h])show(h,f);else if(f===0)show('normal')};addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(BY[h]&&BY[h]!=cur)show(h,1)});
 fromHash(0);if(still){main.on=false;bar()}less();showPair(0);pickWall('inferior');axis(+$('axr').value);ask();if(still)qs.on=false;qt();
-const redo=()=>{main.reset();qs.reset();sa.reset();sb.reset();beats()};const mo=new MutationObserver(redo);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redo);if(document.fonts)document.fonts.ready.then(redo);
+const redo=()=>{sc3.reset();main.reset();qs.reset();sa.reset();sb.reset();beats()};const mo=new MutationObserver(redo);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redo);if(document.fonts)document.fonts.ready.then(redo);
 }</script></body></html>
