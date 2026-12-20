@@ -141,7 +141,7 @@ footer{background:var(--red);color:#fff;padding:36px max(16px,calc((100vw - 1200
 <div><h3>Corrected QT</h3><label for="hrin">Heart rate, beats a minute<input id="hrin" type="number" inputmode="numeric" min="20" max="250" value="75"></label><label for="qtin">Measured QT, milliseconds<input id="qtin" type="number" inputmode="numeric" min="150" max="900" value="380"></label><div class="out" id="qtout"></div><p class="sm">Prolonged: 450 ms or more in men, 460 ms or more in women. Above 500 ms the risk of torsades de pointes is high. Bazett reads too high when the heart is fast, so compare Fridericia. In a wide QRS these limits do not apply directly.</p></div></div></section>
 </main>
 <footer><h3>Where the facts come from</h3><ul id="src"></ul><p>All traces here are computer drawn for teaching. Real ECGs vary more, so practise on real ones too. This site is for learning. It does not diagnose a patient and it does not replace your local protocol or senior advice.</p></footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>{
+<script src="three.min.js"></script><script>{
 /* ---------- engine ----------
  Each wave is a bump with a height in 8 leads: I, II, V1..V6.
  The other 4 limb leads are worked out from I and II, as a real machine does. */
@@ -435,7 +435,7 @@ hist.push(v.normalize().multiplyScalar(L));if(hist.length>N)hist.shift();for(let
 labs.forEach((b,i)=>{const val=r[i],s=Math.min(1,Math.abs(val)/.9);b.style.background=Math.abs(val)<.06?'#2c1a2e':val>0?`rgba(212,18,43,${.35+.65*s})`:`rgba(26,60,240,${.35+.65*s})`})}
 const W=st.clientWidth,H=st.clientHeight;labs.forEach((b,i)=>{P.copy(tip(i,.32)).applyMatrix4(rig.matrixWorld);const zc=P.z;P.project(cam);b.style.transform=`translate(${(P.x*.5+.5)*W}px,${(-P.y*.5+.5)*H}px) translate(-50%,-50%)`;b.style.opacity=zc<-.6?.5:1;b.style.zIndex=zc<-.6?1:2});R.render(sc,cam)};
 v3set();frame()}
-pick3(1);try{if(window.THREE)init3d();else throw 0}catch(x){$('stage').innerHTML='<p style="padding:20px">The 3D view needs WebGL, which this browser does not offer. The lead list and trace on the right still work.</p>'}
+pick3(1);try{if(!window.THREE)throw 'lib';init3d()}catch(x){$('stage').innerHTML='<p style="padding:20px">'+(x=='lib'?'The 3D view did not load. Check the connection and reload the page.':'The 3D view needs WebGL graphics, which this browser has turned off.')+' The lead list and trace on the right still work.</p>'}
 /* axis */
 const AX=[['I',0],['II',60],['III',120],['aVR',-150],['aVL',-30],['aVF',90]],rad=d=>d*Math.PI/180;
 function axis(a){const pt=(d,r)=>[Math.cos(rad(d))*r,Math.sin(rad(d))*r].map(v=>v.toFixed(1)),[x,y]=pt(a,118),[x1,y1]=pt(a+7,100),[x2,y2]=pt(a-7,100),[p,q]=pt(-30,150),[r,s]=pt(90,150);
