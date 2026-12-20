@@ -94,7 +94,7 @@ h1{font-size:16px;font-weight:600;color:var(--soft)}
 <div class="g3"><div><div id="stage" aria-label="3D heart with the 12 leads around it"></div>
 <div class="key3"><span><i style="background:#d4122b"></i>Arrow points towards the lead: trace goes up</span><span><i style="background:#1a3cf0"></i>Arrow points away: trace goes down</span></div>
 <div class="ctl"><button class="b" data-vw="front">Front view</button><button class="b" data-vw="top">From above</button><button class="b" data-vw="left">From the left</button><select id="p3" aria-label="Heart pattern"><option value="normal">Normal heart</option><option value="lafb">Left anterior fascicular block</option><option value="rvh">Right ventricular hypertrophy</option><option value="rbbb">Right bundle branch block</option><option value="lbbb">Left bundle branch block</option><option value="inf">Inferior heart attack</option><option value="ant">Anterior heart attack</option></select><button class="b" id="s3" aria-pressed="true">Slow motion</button></div></div>
-<div><div class="scroll" id="l3leads" style="flex-wrap:wrap"></div><div id="l3n" style="margin-top:16px"></div><div id="l3f"></div><div class="scr2" id="l3-scr"></div><p class="sm" id="l3x" style="color:inherit;opacity:.8"></p></div></div></section>
+<div><div class="scroll" id="l3leads" style="flex-wrap:wrap"></div><div class="scr2" id="l3-scr"></div><div id="l3n" style="margin-top:16px"></div><div id="l3f"></div><p class="sm" id="l3x" style="color:inherit;opacity:.8"></p></div></div></section>
 
 <style>
 #learn .lv{display:flex;gap:8px;margin:22px 0 4px}#prog{font-weight:650;color:var(--soft);margin:12px 0}
@@ -194,7 +194,7 @@ function paper(c,w,h,mm){c.lineWidth=1;for(const[s,n]of[[mm,'--fine'],[mm*5,'--b
 class Screen{
  constructor(el){this.el=el;this.g=document.createElement('canvas');this.c=document.createElement('canvas');el.append(this.g,this.c);this.mode=1;this.lead=1;this.speed=1;this.on=true;this.vis=true;this.lab=true;this.tints=true;this.buf=new Float64Array(8);
   this.ro=new ResizeObserver(()=>{if(el.clientWidth!=this.w)this.reset()});this.ro.observe(el);this.io=new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;this.last=0});this.io.observe(el);
-  const f=n=>{requestAnimationFrame(f);if(!this.p||!this.on||!this.vis){this.last=0;return}const d=this.last?Math.min(.08,(n-this.last)/1000):0;this.last=n;if(d)this.run(this.t+d*this.speed)};requestAnimationFrame(f)}
+  const f=n=>{requestAnimationFrame(f);if(!this.p||!this.on||!(this.vis||this.always)){this.last=0;return}const d=this.last?Math.min(.08,(n-this.last)/1000):0;this.last=n;if(d)this.run(this.t+d*this.speed)};requestAnimationFrame(f)}
  set(p,mode){this.p=p;if(mode)this.mode=mode;this.reset()}
  reset(){if(!this.p)return;const w=this.w=this.el.clientWidth,ph=w<700,cells=[];let mm,h;
   if(this.mode==1){mm=ph?4:6;h=ph?212:300;cells.push({l:this.lead,x:0,y:0,w,h,b:h*.64})}
@@ -399,7 +399,7 @@ $('ptest').onclick=()=>{const x=PR[pi],o=Math.random()<.5?[x.a,x.b]:[x.b,x.a],as
 $('pnext').onclick=()=>showPair((pi+1)%PR.length);
 /* 3D leads */
 const sc3=new Screen($('l3-scr'));let L3i=1,v3set=()=>{};sc3.tints=false;sc3.speed=.25;
-function pick3(i){L3i=i;const l=L3[i];$('l3leads').innerHTML=L3.map((x,j)=>`<button class="b" data-l3="${j}" aria-pressed="${j==i}">${x[0]}</button>`).join('');$('l3n').textContent='Lead '+l[0];$('l3f').innerHTML=[['Plane',l[2]=='f'?'Front view (limb lead)':'Ring around the chest (chest lead)'],['Looks from',l[3]],['Looks at',l[4]]].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');sc3.lead=i;sc3.on=!still;sc3.set(BY[$('p3').value],1);$('l3x').textContent='The trace above is lead '+l[0]+'. Watch its label on the model: it glows red as the trace goes up and blue as it goes down.';v3set()}
+function pick3(i){L3i=i;const l=L3[i];$('l3leads').innerHTML=L3.map((x,j)=>`<button class="b" data-l3="${j}" aria-pressed="${j==i}">${x[0]}</button>`).join('');$('l3n').textContent='Lead '+l[0];$('l3f').innerHTML=[['Plane',l[2]=='f'?'Front view (limb lead)':'Ring around the chest (chest lead)'],['Looks from',l[3]],['Looks at',l[4]]].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');sc3.lead=i;sc3.on=!still;sc3.set(BY[$('p3').value],1);$('l3x').textContent='The trace beside the model is lead '+l[0]+'. Watch its label on the model: it glows red as the trace goes up and blue as it goes down.';v3set()}
 $('v3d').addEventListener('click',e=>{const b=e.target.closest('[data-l3]');if(b)pick3(+b.dataset.l3)});$('p3').onchange=()=>pick3(L3i);
 $('s3').onclick=e=>{const s=sc3.speed==1;sc3.speed=s?.25:1;e.target.setAttribute('aria-pressed',s)};
 function init3d(){const T=THREE,st=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));st.append(R.domElement);
@@ -426,7 +426,7 @@ v3set=()=>{paint();if(beam)rig.remove(beam);const d=dirs[L3i];beam=rod(V(0,0,0),
 let ry=-.5,rx=.38,drag=null;const views={front:[0,0],top:[0,1.5],left:[-1.5707,0]};
 st.onpointerdown=e=>{if(e.target.closest('.lb'))return;drag=[e.clientX,e.clientY,ry,rx];st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;ry=drag[2]+(e.clientX-drag[0])*.011;rx=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*.011))};st.onpointerup=st.onpointercancel=()=>drag=null;
 $('v3d').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)[ry,rx]=views[b.dataset.vw]});
-const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);let vis=true;io.observe(st);const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:34;cam.updateProjectionMatrix()});ro.observe(st);
+const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;sc3.always=vis;sc3.last=0});let vis=true;io.observe(st);const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:34;cam.updateProjectionMatrix()});ro.observe(st);
 const buf=new Float64Array(8),hist=[],P=new T.Vector3(),C=V(0,0,0);let last=-1;
 const frame=()=>{requestAnimationFrame(frame);if(!vis)return;rig.rotation.set(rx,ry,0);rig.updateMatrixWorld();let r=null;if(sc3.sim&&sc3.t>0){if(sc3.t!=last){last=sc3.t;r=sc3.sim.at(sc3.t,buf)}}
 if(r){const x=r[0],y=-(2*r[1]-r[0])/Math.sqrt(3);let a=0,b=0,c=0,u=0,w=0;for(let k=0;k<6;k++){const p=rd(L3[6+k][1]),cs=Math.cos(p),sn=Math.sin(p);a+=cs*cs;b+=cs*sn;c+=sn*sn;u+=r[6+k]*cs;w+=r[6+k]*sn}const det=a*c-b*b,z=det?(a*w-b*u)/det:0;const v=V(x,y,z),L=Math.min(2.1,v.length()*1.35);
