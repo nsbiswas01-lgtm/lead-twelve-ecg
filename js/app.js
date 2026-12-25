@@ -20,11 +20,11 @@ function sheet(el,d,o){
   let W=0;const box=document.createElement('div');box.className='ecg';el.replaceChildren(box);
   const draw=()=>{const w=Math.floor(box.clientWidth);if(!w)return;W=w;box.textContent='';
     const wide=w>=640,cols=wide?4:2,mm=w/(cols*62.5),rh=21*mm,rows=12/cols,H=rows*rh+5*mm,c=document.createElement('canvas'),x=fit(c,w,H);box.append(c);grid(x,w,H,mm);
-    const put=(p,l,X,Y,cw)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<b>${l=='strip'?(wide?'II, rhythm strip':'II, rhythm strip. Swipe'):l}</b>`;b.dataset.l=l;b.style.cssText=`left:${X}px;top:${Y}px;width:${cw}px;height:${rh}px`;
+    const put=(p,l,X,Y,cw,ex=0)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<b>${l=='strip'?(wide?'II, rhythm strip':'II, rhythm strip. Swipe'):l}</b>`;b.dataset.l=l;b.style.cssText=`left:${X}px;top:${Y}px;width:${cw}px;height:${rh+ex}px`;
       b.setAttribute('aria-label',(o.mode=='mark'?'Mark ':'Enlarge ')+(l=='strip'?'the rhythm strip':'lead '+l));
       if(o.mode=='mark')b.setAttribute('aria-pressed',o.marks.has(l));else if(o.lit?.includes(l))b.className='lit';
       b.onclick=()=>{if(o.mode=='mark'){o.marks.has(l)?o.marks.delete(l):o.marks.add(l);b.setAttribute('aria-pressed',o.marks.has(l));o.on?.()}else zoom(d,l)};p.append(b)};
-    const cw=62.5*mm;L.forEach((l,k)=>{const seg=Math.floor(k/3),C=wide?seg:Math.floor(k/6),R=wide?k%3:k%6,X=C*cw,Y=R*rh;x.save();x.beginPath();x.rect(X,0,cw,H);x.clip();wave(x,d.v[k],seg*625,Math.min(d.n,seg*625+625),X,Y+rh*.62,mm);x.restore();if(C){x.fillStyle=css('--ink');x.fillRect(X-.5,Y+rh*.5,1,rh*.24)}put(box,l,X,Y,cw)});
+    const cw=62.5*mm;L.forEach((l,k)=>{const seg=Math.floor(k/3),C=wide?seg:Math.floor(k/6),R=wide?k%3:k%6,X=C*cw,Y=R*rh;x.save();x.beginPath();x.rect(X,0,cw,H);x.clip();wave(x,d.v[k],seg*625,Math.min(d.n,seg*625+625),X,Y+rh*.62,mm);x.restore();if(C){x.fillStyle=css('--ink');x.fillRect(X-.5,Y+rh*.5,1,rh*.24)}put(box,l,X,Y,cw,R==rows-1?5*mm:0)});
     const s=document.createElement('div');s.className='st';const c2=document.createElement('canvas'),sw=Math.max(w,wide?w:250*mm),x2=fit(c2,sw,rh);grid(x2,sw,rh,mm);wave(x2,d.v[1],0,d.n,0,rh*.62,mm);s.append(c2);box.append(s);put(s,'strip',0,0,sw);
     box.classList.toggle('dim',!!o.lit?.length)};
   const ro=new ResizeObserver(()=>{if(Math.floor(box.clientWidth)!=W)draw()});ro.observe(box);draw();redraw.push(draw);return draw}
