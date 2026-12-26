@@ -1,22 +1,24 @@
-# Lead Twelve
+# Lead Twelve ECG
 
-Learn ECG on a live 12-lead screen, with a course built on 51 tracings from 51 real patients.
+ECG help at the bedside, a course from zero to advanced, and practice on real patients. Static site: no build, no account, no tracking.
 
-For each patient the learner marks the leads that prove it, names the finding, picks the next step and says how sure they are.
+## Pages
+- `index.html`: home, learning path, practice rounds, progress
+- `lab.html`: bedside helper, library of 81 findings, 3D leads, heart walls, axis, look-alikes, quiz
+- `course.html`: sends old links to the course
 
-- `course.html`: the course. A first test of 8 ECGs, six units, spaced review, and a final test on 8 other patients
-- `index.html`: the main site, a live drawn 12-lead screen with 3D leads, heart walls, axis wheel and look-alikes
-- `js/course.js`: **all clinical content in one file**, ready for a clinician to review
-- `js/app.js`: tracing viewer, calipers, scoring, review schedule
-- `data/`: the tracings, one file per patient
-- `tools/build_data.py`: rebuilds `data/` from the source dataset
+## Where things live
+- `js/course.js`: all clinical text for the real-patient course, in one file for review
+- `lab.html`: clinical text for the library, lessons and bedside checks (`PA`, `LS`, `WQ`, `CALC`)
+- `js/app.js`, `css/course.css`: course code and style. `js/site.js`, `css/site.css`: menu and search for every page
+- `js/names.js`: search list. Rebuild with `node tools/build_names.js` after changing findings in `lab.html`
+- `data/`: 51 real tracings from PTB-XL 1.0.3 (CC BY 4.0). Rebuild with `python3 tools/build_data.py CACHE_DIR`
 
-Run it with `python3 -m http.server` and open http://localhost:8000. Opening the file directly will not work, because the page loads its tracings.
+## Run it
+`python3 -m http.server`, then open http://localhost:8000. Opening the file directly will not work, because the pages load their tracings.
 
 ## Tracings
+From PTB-XL 1.0.3 (Wagner et al., *Scientific Data* 2020, https://doi.org/10.1038/s41597-020-0495-6), licence CC BY 4.0, text in `data/PTB-XL-LICENSE.txt`. Changes: baseline drift removed, limited to 100 Hz, resampled to 250 Hz.
 
-From PTB-XL 1.0.3 (Wagner et al., *Scientific Data* 2020, https://doi.org/10.1038/s41597-020-0495-6), licence CC BY 4.0, text in `data/PTB-XL-LICENSE.txt`. Changes: baseline drift removed, limited to 100 Hz, resampled to 250 Hz. Ages and sexes come from the dataset. The bedside stories are invented for teaching.
-
-## Status
-
-Not yet reviewed by a cardiologist. For learning only, not for patient care.
+## Before clinical use
+No cardiologist has reviewed this content yet. Patient stories are invented; tracings, ages and sexes are real. For learning, not for treating a patient.
