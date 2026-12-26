@@ -1,11 +1,11 @@
 # Lead Twelve
 
-A course in reading ECGs, built on 51 tracings from 51 real patients.
+Learn ECG on a live 12-lead screen, with a course built on 51 tracings from 51 real patients.
 
 For each patient the learner marks the leads that prove it, names the finding, picks the next step and says how sure they are.
 
-- `index.html`: the course. A first test of 8 ECGs, six units, spaced review, and a final test on 8 other patients
-- `lab.html`: the practice lab, a live drawn 12-lead screen with 3D leads, heart walls, axis wheel and look-alikes
+- `course.html`: the course. A first test of 8 ECGs, six units, spaced review, and a final test on 8 other patients
+- `index.html`: the main site, a live drawn 12-lead screen with 3D leads, heart walls, axis wheel and look-alikes
 - `js/course.js`: **all clinical content in one file**, ready for a clinician to review
 - `js/app.js`: tracing viewer, calipers, scoring, review schedule
 - `data/`: the tracings, one file per patient
